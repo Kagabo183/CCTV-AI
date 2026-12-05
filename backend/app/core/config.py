@@ -94,7 +94,7 @@ class Settings(BaseSettings):
     # Fernet key for camera passwords; empty = derived from SECRET_KEY (set a dedicated key in production).
     camera_credentials_key: SecretStr | None = None
     camera_heartbeat_seconds: int = 20
-    live_ai_fps: float = 2.0  # frames per second the live AI analyses per camera
+    live_ai_fps: float = 4.0  # frames per second the live AI analyses per camera (boxes follow people better above 2)
     live_ai_enabled: bool = True
     # Which stream the live AI reads: "auto" = the sub-stream if it is at least 720p, else the main stream
     # (small/distant people are missed at 360p); "sub" saves decode CPU; "main" is always full resolution.

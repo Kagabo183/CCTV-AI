@@ -36,6 +36,7 @@ export function LivePlayer({
   compact = false,
   label,
   muted = true,
+  syncDelayMs = 0,
   onStats,
 }: {
   cameraId: string;
@@ -46,6 +47,8 @@ export function LivePlayer({
   compact?: boolean;
   label?: string;
   muted?: boolean;
+  /** Hold the picture back this long (WebRTC jitter buffer) so it lines up with AI boxes, which are a little behind. */
+  syncDelayMs?: number;
   onStats?: (s: LiveStats | null) => void;
 }) {
   const video = useRef<HTMLVideoElement>(null);
@@ -54,6 +57,12 @@ export function LivePlayer({
   const [info, setInfo] = useState<{ stream: string; codec: string | null; transcoded: boolean } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const statsCb = useRef(onStats);
+  const pcRef = useRef<RTCPeerConnection | null>(null);
+  const delayRef = useRef(syncDelayMs);
+  useEffect(() => {
+    delayRef.current = syncDelayMs; // read by new connections; changing it never reconnects the video
+    applyDelay(pcRef.current, syncDelayMs);
+  }, [syncDelayMs]);
   useEffect(() => {
     statsCb.current = onStats;
   }, [onStats]);
@@ -107,7 +116,8 @@ export function LivePlayer({
     };
 
     (async () => {
-      setStatus("connecting");
+      // background retries after a known problem keep showing that problem instead of flashing "Connecting…"
+      setStatus((s) => (s === "error" ? s : "connecting"));
       try {
         const ticket = await cams.live(cameraId, quality, browserDecodesH265());
         if (cancelled) return;
@@ -119,7 +129,9 @@ export function LivePlayer({
         pc = new RTCPeerConnection({ iceServers: ticket.ice_servers });
         pc.addTransceiver("video", { direction: "recvonly" });
         if (ticket.audio) pc.addTransceiver("audio", { direction: "recvonly" });
+        pcRef.current = pc;
         pc.ontrack = (e) => {
+          applyDelay(pc, delayRef.current);
           if (video.current && e.streams[0]) video.current.srcObject = e.streams[0];
         };
         pc.onconnectionstatechange = () => {
@@ -188,6 +200,20 @@ export function LivePlayer({
   );
 }
 
+/** Chrome/Edge: receiver.jitterBufferTarget (ms); older Chrome: playoutDelayHint (s). Other browsers ignore it. */
+function applyDelay(pc: RTCPeerConnection | null, ms: number) {
+  if (!pc) return;
+  for (const r of pc.getReceivers()) {
+    const rx = r as unknown as Record<string, unknown>;
+    try {
+      if ("jitterBufferTarget" in rx) rx.jitterBufferTarget = ms || null;
+      else if ("playoutDelayHint" in rx) rx.playoutDelayHint = ms ? ms / 1000 : null;
+    } catch {
+      /* unsupported: the picture simply stays as live as possible */
+    }
+  }
+}
+
 function waitForIce(pc: RTCPeerConnection): Promise<void> {
   // Send the offer with candidates included (WHEP without trickle); don't wait forever on slow interfaces.
   if (pc.iceGatheringState === "complete") return Promise.resolve();
@@ -213,10 +239,12 @@ function LiveBoxes({ objects, resolution }: { objects: LiveObject[]; resolution:
         const [x1, y1, x2, y2] = o.bbox;
         const color = BOX_COLOR[o.label] ?? (o.detector === "wildlife" ? "var(--accent)" : "var(--warn)");
         const unsure = o.label.startsWith("possible") || o.label === "animal";
+        // the same track keeps its element, so the box glides to the new position between AI frames
+        const glide = { transition: "transform 250ms linear, width 250ms linear, height 250ms linear" };
         return (
-          <g key={`${o.detector}-${o.track_id}`}>
-            <rect x={x1} y={y1} width={x2 - x1} height={y2 - y1} fill="none" stroke={color} strokeWidth={Math.max(2, w / 400)} strokeDasharray={unsure ? `${w / 120} ${w / 160}` : undefined} rx={w / 300} />
-            <text x={x1 + 4} y={Math.max(y1 - 6, 14)} fill={color} fontSize={Math.max(12, w / 60)} fontFamily="system-ui" fontWeight={600} paintOrder="stroke" stroke="black" strokeWidth={3}>
+          <g key={`${o.detector}-${o.track_id}`} style={{ ...glide, transform: `translate(${x1}px, ${y1}px)` }}>
+            <rect x={0} y={0} width={x2 - x1} height={y2 - y1} style={glide} fill="none" stroke={color} strokeWidth={Math.max(2, w / 400)} strokeDasharray={unsure ? `${w / 120} ${w / 160}` : undefined} rx={w / 300} />
+            <text x={4} y={y1 > 20 ? -6 : 14} fill={color} fontSize={Math.max(12, w / 60)} fontFamily="system-ui" fontWeight={600} paintOrder="stroke" stroke="black" strokeWidth={3}>
               {o.label}
             </text>
           </g>

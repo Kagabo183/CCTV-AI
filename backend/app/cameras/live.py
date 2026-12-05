@@ -86,6 +86,40 @@ class _Batcher:
             self.frames += len(items)
 
 
+# FFmpeg's RTSP input keeps a reorder/jitter buffer for smooth playback. Measured with the clock test camera, it
+# made the frame the AI analysed ~0.75 s older than the picture viewers see, so boxes trailed moving people.
+# The AI wants the newest frame, not smooth playback.
+_LOW_DELAY = "rtsp_transport;tcp|fflags;nobuffer|flags;low_delay|max_delay;0|reorder_queue_size;0"
+_open_lock = threading.Lock()
+
+
+def _open_low_delay(url: str) -> Any:
+    import os
+
+    import cv2
+
+    with _open_lock:  # OpenCV reads the options from the environment when the stream is opened
+        previous = os.environ.get("OPENCV_FFMPEG_CAPTURE_OPTIONS")
+        os.environ["OPENCV_FFMPEG_CAPTURE_OPTIONS"] = _LOW_DELAY
+        try:
+            cap = cv2.VideoCapture(url, cv2.CAP_FFMPEG)
+        finally:
+            if previous is None:
+                os.environ.pop("OPENCV_FFMPEG_CAPTURE_OPTIONS", None)
+            else:
+                os.environ["OPENCV_FFMPEG_CAPTURE_OPTIONS"] = previous
+    cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+    return cap
+
+
+def _iou(a: tuple[float, ...], b: tuple[float, ...]) -> float:
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / union if union > 0 else 0.0
+
+
 def batch_stats() -> dict[str, Any]:
     return {k: {"batches": b.batches, "frames": b.frames, "mean_batch": round(b.frames / b.batches, 2) if b.batches else 0} for k, b in _detectors.items()}
 
@@ -170,7 +204,7 @@ class LiveWorker:
         started = time.time()
         next_snapshot = 0.0
         while not self.stop_event.is_set():
-            cap = cv2.VideoCapture(self.url, cv2.CAP_FFMPEG)
+            cap = _open_low_delay(self.url)
             if not cap.isOpened():
                 self.state["status"] = "waiting_for_stream"
                 self.stop_event.wait(backoff)
@@ -222,6 +256,17 @@ class LiveWorker:
                                             "detector": kind, "first_seen_at": first})
                             if o.confidence >= s.vision_confirm_confidence and not label.startswith(("possible", "animal")) or (kind == "wildlife" and o.confidence >= 0.25):
                                 counts[label] += 1
+                        if kind != "wildlife":
+                            # The tracker only reports an object once it has matched it on two AI frames; at a few
+                            # frames per second a person walking through would appear late or never. Confident
+                            # detections it has not confirmed yet still belong in "what is visible now" (events
+                            # keep using confirmed tracks only).
+                            boxes = [o.bbox for o in tracked]
+                            fresh = [d for d in detections if d.confidence >= s.vision_confirm_confidence and all(_iou(d.bbox, b) < 0.3 for b in boxes)]
+                            for i, d in enumerate(fresh, start=1):
+                                objects.append({"track_id": -i, "label": d.class_name, "confidence": round(d.confidence, 2), "bbox": [round(v) for v in d.bbox],
+                                                "detector": kind, "first_seen_at": None, "new": True})
+                                counts[d.class_name] += 1
                         for label, n in counts.items():
                             if n > lane["peak"].get(label, (0, 0))[0]:
                                 lane["peak"][label] = (n, round(t, 1))
@@ -241,7 +286,8 @@ class LiveWorker:
             finally:
                 cap.release()
             if not self.stop_event.is_set():
-                self.state["status"] = "reconnecting"
+                # no video = nothing is known about the scene any more: never show the last picture's counts as current
+                self.state.update(status="reconnecting", objects=[], counts={})
                 self.state["reconnects"] += 1
                 self.stop_event.wait(backoff)
                 backoff = min(60.0, backoff * 2)

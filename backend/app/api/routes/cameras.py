@@ -124,13 +124,21 @@ async def camera_out(db: DbSession, user: User, source: VideoSourceRecord, *, de
         # device service addresses (xaddr, PTZ/event URLs) stay server-side
         "device": {k: v for k, v in (meta.get("device") or {}).items() if k in ("manufacturer", "model", "firmware", "serial", "onvif_profiles", "media_version")},
         "capabilities": capability_profile(source), "streams": _streams(source),
-        "channel": meta.get("channel"), "ai_profile": source.ai_profile or {}, "health": {**service.health(source.id), **(meta.get("connection_history") or {})},
+        "channel": meta.get("channel"), "ai_profile": source.ai_profile or {},
+        # the stream the live AI reads: players show this one while AI boxes are on, so boxes match the picture
+        "ai_stream": _ai_role(source), "health": {**service.health(source.id), **(meta.get("connection_history") or {})},
         "live": live.state(source.id), "created_at": _iso(source.created_at),
     }
     if detail and source.kind == "nvr":
         kids = (await db.execute(select(VideoSourceRecord).where(VideoSourceRecord.parent_id == source.id))).scalars().all()
         out["channels"] = [{"id": str(k.id), "name": k.name, "state": k.connection_state, "channel": k.source_metadata.get("channel")} for k in kids]
     return out
+
+
+def _ai_role(source: VideoSourceRecord) -> str:
+    from app.cameras.live import ai_stream_role
+
+    return ai_stream_role((source.source_metadata or {}).get("streams", []), get_settings().live_ai_stream)
 
 
 def capability_profile(source: VideoSourceRecord) -> dict[str, Any]:
@@ -247,6 +255,12 @@ async def _describe_found(found: list[Any], user: User, db: DbSession) -> list[d
 async def add_camera(body: CameraIn, user: CurrentUser, db: DbSession) -> list[dict[str, Any]]:
     spec, u, p = body.connection.clean()
     username, password = body.username or u, body.password or p
+    existing = await _same_stream(db, user, spec, body.gateway_id)
+    if existing is not None:
+        # the same stream added again with a fresh link (e.g. a new ?token=): update that camera instead of
+        # creating a duplicate, so it keeps its history and every view (Live, Assistant) shows the new link
+        await _replace_link(db, user, existing, CameraPatch(url=spec["url"], sub_url=spec.get("sub_url"), username=username, password=password))
+        return [{**await camera_out(db, user, existing), "updated_existing": True}]
     probe = await _probe(spec, username, password, body.gateway_id, db, user)
     created = await service.add_camera(db, user, name=body.name, location=body.location, spec=spec, username=username, password=password,
                                        channels=body.channels, gateway_id=body.gateway_id, ai_profile=body.ai_profile, probe=probe)
@@ -296,6 +310,23 @@ async def update_camera(camera_id: uuid.UUID, body: CameraPatch, user: CurrentUs
         await service.register_media(source, u, p)
         live.start(source.id)
     return await camera_out(db, user, source)
+
+
+def _stream_key(url: str) -> str:
+    """scheme://host:port/path without login or query (so the same stream with a new token matches)."""
+    from urllib.parse import urlsplit
+
+    parts = urlsplit(url)
+    return f"{parts.scheme.lower()}://{(parts.hostname or '').lower()}:{parts.port or ''}{parts.path.rstrip('/')}"
+
+
+async def _same_stream(db: DbSession, user: User, spec: dict[str, Any], gateway_id: uuid.UUID | None) -> VideoSourceRecord | None:
+    if spec.get("type") not in ("rtsp", "hls") or not spec.get("url"):
+        return None
+    key = _stream_key(spec["url"])
+    rows = (await db.execute(select(VideoSourceRecord).where(VideoSourceRecord.owner_id == user.id,
+                                                             VideoSourceRecord.kind.in_(["camera_rtsp", "camera_hls"])))).scalars().all()
+    return next((r for r in rows if r.gateway_id == gateway_id and _stream_key(((r.source_metadata or {}).get("connection") or {}).get("url") or "") == key), None)
 
 
 async def _replace_link(db: DbSession, user: User, source: VideoSourceRecord, body: CameraPatch) -> None:
@@ -734,6 +765,26 @@ async def remove_share(camera_id: uuid.UUID, share_id: uuid.UUID, user: CurrentU
     await db.delete(share)
     await access.audit(db, user, "camera.unshare", "camera", source.id, share=str(share_id))
     await db.commit()
+
+
+@router.get("/cameras-live")
+async def live_detections(user: CurrentUser, db: DbSession) -> dict[str, Any]:
+    """What the live AI sees on each camera right now (boxes, labels, counts): small and cheap, polled about
+    every second by the live views so boxes follow the video."""
+    shared = select(CameraShare.video_source_id).where(CameraShare.user_id == user.id)
+    rows = (await db.execute(select(VideoSourceRecord.id, VideoSourceRecord.connection_state, VideoSourceRecord.owner_id)
+                             .where(VideoSourceRecord.kind.in_(sorted(service.LIVE_KINDS)),
+                                    (VideoSourceRecord.owner_id == user.id) | VideoSourceRecord.id.in_(shared) | VideoSourceRecord.parent_id.in_(shared)))).all()
+    out: dict[str, Any] = {}
+    for sid, state, _owner in rows:
+        st = live.state(sid) or {}
+        online = state == "online" and st.get("status") == "running"
+        at = st.get("at")
+        # age computed here, so browsers with a wrong clock still know how old the boxes are
+        age = round((datetime.now(UTC) - datetime.fromisoformat(at)).total_seconds(), 2) if at else None
+        out[str(sid)] = {"state": state, "at": at, "age_s": age, "resolution": st.get("resolution"),
+                         "objects": st.get("objects", []) if online else [], "counts": st.get("counts", {}) if online else {}}
+    return out
 
 
 @router.get("/cameras-overview")

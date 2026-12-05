@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ago, clock, countsText, DIAGNOSIS_HINT, STATE_LABEL, cams, summarizeEvents, type Camera, type CameraEvent, type Diagnostics } from "@/lib/cameras";
+import { ago, BOX_SYNC_DELAY_MS, clock, countsText, DIAGNOSIS_HINT, MAX_BOX_AGE_S, STATE_LABEL, cams, summarizeEvents, useLiveDetections, type Camera, type CameraEvent, type Diagnostics } from "@/lib/cameras";
 import { BoxIcon, ChatIcon, FilmIcon, PulseIcon, RefreshIcon, SlidersIcon, SpeakerIcon, TrashIcon, UserIcon, XIcon } from "../icons";
 import { StateBadge } from "./CameraGrid";
 import { LivePlayer, type LiveStats } from "./LivePlayer";
@@ -20,6 +20,7 @@ export function CameraDetail({ cameraId, onBack, onAsk, onDeleted }: { cameraId:
   const [stats, setStats] = useState<LiveStats | null>(null);
   const [evidence, setEvidence] = useState<Evidence | null>(null);
   const stage = useRef<HTMLDivElement>(null);
+  const detections = useLiveDetections(boxes); // boxes follow the video (~0.7 s), the rest of the page every 2 s
 
   const load = useCallback(() => cams.get(cameraId).then(setCam).catch((e) => setError(e.message)), [cameraId]);
   useEffect(() => {
@@ -46,7 +47,7 @@ export function CameraDetail({ cameraId, onBack, onAsk, onDeleted }: { cameraId:
           ← Cameras
         </button>
         <h1 className="min-w-0 truncate text-xl font-semibold tracking-tight">{cam.name}</h1>
-        <StateBadge state={cam.state} />
+        <StateBadge state={cam.state} diagnosis={cam.health.diagnosis} />
         {cam.location && <span className="text-sm text-muted">{cam.location}</span>}
         <div className="ml-auto flex items-center gap-2">
           {can("ai_query") && !isNvr && (
@@ -64,7 +65,7 @@ export function CameraDetail({ cameraId, onBack, onAsk, onDeleted }: { cameraId:
           <div className="space-y-3">
             <div ref={stage} className="relative aspect-video overflow-hidden rounded-2xl border border-line bg-black">
               {can("live_view") ? (
-                <LivePlayer cameraId={cam.id} quality={quality} objects={live?.objects} resolution={live?.resolution} showBoxes={boxes} label={cam.name} muted={muted} onStats={setStats} />
+                <LivePlayer cameraId={cam.id} quality={boxes && quality === "auto" ? cam.ai_stream : quality} objects={detections[cam.id]?.objects ?? live?.objects} resolution={detections[cam.id]?.resolution ?? live?.resolution} showBoxes={boxes && cam.state === "online" && (detections[cam.id]?.age_s ?? 99) < MAX_BOX_AGE_S} syncDelayMs={boxes ? BOX_SYNC_DELAY_MS : 0} label={cam.name} muted={muted} onStats={setStats} />
               ) : (
                 <p className="grid h-full place-items-center text-sm text-muted">Your role does not include live view.</p>
               )}
@@ -100,7 +101,7 @@ export function CameraDetail({ cameraId, onBack, onAsk, onDeleted }: { cameraId:
               <button onClick={() => stage.current?.requestFullscreen?.()} className="inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-lg px-2.5 text-muted hover:bg-panel-2 hover:text-text">
                 Full screen
               </button>
-              <span className="ml-auto text-faint">{cam.health.bitrate_kbps ? `${(cam.health.bitrate_kbps / 1000).toFixed(1)} Mbit/s from the camera` : ""}</span>
+              <span className="ml-auto text-faint">{cam.state === "online" && cam.health.bitrate_kbps ? `${(cam.health.bitrate_kbps / 1000).toFixed(1)} Mbit/s from the camera` : ""}</span>
             </div>
             {caps.ptz && can("ptz") && <PtzPad cameraId={cam.id} />}
           </div>
@@ -109,7 +110,10 @@ export function CameraDetail({ cameraId, onBack, onAsk, onDeleted }: { cameraId:
             <section className="rounded-xl border border-line bg-panel p-4" aria-labelledby="now-h">
               <h2 id="now-h" className="text-xs font-medium uppercase tracking-wider text-faint">Right now</h2>
               {cam.state !== "online" ? (
-                <p className="mt-2 text-sm text-muted">{DIAGNOSIS_HINT[cam.health.diagnosis ?? ""] ?? `${STATE_LABEL[cam.state].label}. Last seen ${ago(cam.last_seen_at)}.`}</p>
+                <>
+                  <p className="mt-2 text-sm text-muted">{DIAGNOSIS_HINT[cam.health.diagnosis ?? ""] ?? `${STATE_LABEL[cam.state].label}. Last seen ${ago(cam.last_seen_at)}.`}</p>
+                  {cam.health.diagnosis === "LINK_EXPIRED" && can("camera_settings") && <NewLink cam={cam} onDone={load} />}
+                </>
               ) : !live ? (
                 <p className="mt-2 text-sm text-muted">{caps.ai ? "Live AI is starting…" : "AI is switched off for this camera."}</p>
               ) : (
@@ -145,6 +149,40 @@ export function CameraDetail({ cameraId, onBack, onAsk, onDeleted }: { cameraId:
       )}
       {evidence && <EvidenceDialog cam={cam} evidence={evidence} onClose={() => setEvidence(null)} />}
     </div>
+  );
+}
+
+/** Paste a fresh link right where the problem is shown (links with ?token= expire, e.g. after 20 minutes). */
+function NewLink({ cam, onDone }: { cam: Camera; onDone: () => void }) {
+  const [link, setLink] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  return (
+    <form
+      className="mt-3 space-y-1.5"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        setBusy(true);
+        setMsg("Testing the new link…");
+        try {
+          await cams.update(cam.id, { url: link.trim() });
+          setMsg("The new link works. Reconnecting…");
+          setLink("");
+        } catch (err) {
+          setMsg(err instanceof Error ? err.message : "The new link does not work.");
+        } finally {
+          setBusy(false);
+          onDone();
+        }
+      }}
+    >
+      <label htmlFor="quick-link" className="text-xs font-medium text-text">Paste a new link</label>
+      <div className="flex gap-1.5">
+        <input id="quick-link" value={link} onChange={(e) => setLink(e.target.value)} placeholder="rtsp://…" spellCheck={false} autoComplete="off" className="min-h-9 min-w-0 flex-1 rounded-md border border-line-2 bg-bg px-2 font-mono text-xs" />
+        <button disabled={busy || link.trim().length < 8} className="min-h-9 cursor-pointer rounded-md bg-accent px-3 text-xs font-semibold text-accent-ink hover:brightness-110 disabled:opacity-50">Use</button>
+      </div>
+      {msg && <p className="text-xs text-muted" role="status">{msg}</p>}
+    </form>
   );
 }
 

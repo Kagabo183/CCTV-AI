@@ -194,3 +194,12 @@ def test_token_links_are_recognised() -> None:
     assert _has_access_token("rtsp://cam.example.com/stream?sig=abc&st=123")
     assert not _has_access_token("rtsp://192.168.1.20:554/Streaming/Channels/101")
     assert not _has_access_token("rtsp://cam/live?channel=1&subtype=0")
+
+
+def test_same_stream_with_new_token_matches() -> None:
+    from app.api.routes.cameras import _stream_key
+
+    old = "rtsp://rtsp.rtsplink.com/live/retail?token=f1eff08"
+    assert _stream_key(old) == _stream_key("rtsp://rtsp.rtsplink.com/live/retail?token=NEW")
+    assert _stream_key(old) == _stream_key("rtsp://user:pw@RTSP.rtsplink.com/live/retail/")
+    assert _stream_key(old) != _stream_key("rtsp://rtsp.rtsplink.com/live/traffic?token=f1eff08")

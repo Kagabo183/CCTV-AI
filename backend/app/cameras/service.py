@@ -28,7 +28,7 @@ from app.core.config import get_settings
 from app.core.errors import ValidationFailed
 from app.db.session import get_sessionmaker
 from app.models import CameraCredential, Gateway, User, VideoSourceRecord
-from app.video.sources.live import CAMERA_KINDS, LIVE_KINDS
+from app.video.sources.live import CAMERA_KINDS, LIVE_KINDS  # noqa: F401 - re-exported for the routes
 
 logger = logging.getLogger(__name__)
 

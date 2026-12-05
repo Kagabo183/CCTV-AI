@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { ago, clock, countsText, DIAGNOSIS_HINT, STATE_LABEL, cams, summarizeEvents, type Camera, type CameraEvent, type Overview } from "@/lib/cameras";
 import { CameraIcon, PlusIcon, ServerIcon } from "../icons";
 
-export function StateBadge({ state, small = false, onMedia = false }: { state: Camera["state"]; small?: boolean; onMedia?: boolean }) {
-  const s = STATE_LABEL[state] ?? STATE_LABEL.connecting;
+export function StateBadge({ state, small = false, onMedia = false, diagnosis }: { state: Camera["state"]; small?: boolean; onMedia?: boolean; diagnosis?: string }) {
+  // a link with its own ?token= that stopped working is not a login problem: the user never typed a password
+  const s = diagnosis === "LINK_EXPIRED" ? ({ label: "Link expired", tone: "warn" } as const) : (STATE_LABEL[state] ?? STATE_LABEL.connecting);
   // over video/pictures the badge needs its own dark backdrop to stay readable on bright scenes
   const tone = onMedia ? "text-white border-white/10 bg-black/70 backdrop-blur" : { ok: "text-accent border-accent/30 bg-accent/10", warn: "text-warn border-warn/30 bg-warn/10", bad: "text-danger border-danger/30 bg-danger/10", idle: "text-muted border-line-2 bg-panel-2" }[s.tone];
   const dot = { ok: "bg-accent", warn: "bg-warn animate-pulse", bad: "bg-danger", idle: "bg-faint" }[s.tone];
@@ -97,7 +98,7 @@ export function CameraGrid({ cameras, overview, onOpen, onAdd, loading }: { came
                         <span className="h-1.5 w-1.5 rounded-full bg-danger" aria-hidden /> LIVE
                       </span>
                     ) : (
-                      <StateBadge state={c.state} small onMedia />
+                      <StateBadge state={c.state} diagnosis={c.health.diagnosis} small onMedia />
                     )}
                   </div>
                   {c.gateway_id && (

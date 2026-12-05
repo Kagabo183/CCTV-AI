@@ -1018,5 +1018,128 @@
         "main_stream": "768x432 H.265"
       }
     ]
+  },
+  {
+    "at": "2026-09-26 10:44:54",
+    "label": "9 cameras, LIVE_AI_FPS=4, unconfirmed detections shown",
+    "seconds": 45,
+    "cameras_online": 8,
+    "live_ai_workers": 9,
+    "cpu_pct_of_machine": {
+      "backend": 15.0,
+      "media_server": 0.5
+    },
+    "rss_mb": {
+      "backend": 5334,
+      "media_server": 68
+    },
+    "cpu_cores": 24,
+    "gpu": {
+      "util_pct_mean": 26.8,
+      "mem_used_mb": 3338.0,
+      "mem_total_mb": 24467.0
+    },
+    "viewers": 0,
+    "cameras": [
+      {
+        "camera": "Camera 3",
+        "detectors": [
+          "yolo"
+        ],
+        "target_fps": 4.0,
+        "effective_fps": 3.73,
+        "latency_ms": 104.5,
+        "dropped": 0,
+        "main_stream": "1920x1080 H.264"
+      },
+      {
+        "camera": "Parking (H.265)",
+        "detectors": [
+          "yolo"
+        ],
+        "target_fps": 4.0,
+        "effective_fps": 3.15,
+        "latency_ms": 72.5,
+        "dropped": 2,
+        "main_stream": "768x432 H.265"
+      },
+      {
+        "camera": "Gate (ONVIF)",
+        "detectors": [
+          "yolo"
+        ],
+        "target_fps": 4.0,
+        "effective_fps": 3.73,
+        "latency_ms": 104.7,
+        "dropped": 1,
+        "main_stream": "1920x1080 H.264"
+      },
+      {
+        "camera": "Office NVR \u00b7 Channel 2",
+        "detectors": [
+          "yolo"
+        ],
+        "target_fps": 4.0,
+        "effective_fps": 3.18,
+        "latency_ms": 54.6,
+        "dropped": 2,
+        "main_stream": "1280x720 H.264"
+      },
+      {
+        "camera": "Office NVR \u00b7 Channel 1",
+        "detectors": [
+          "yolo"
+        ],
+        "target_fps": 4.0,
+        "effective_fps": 3.75,
+        "latency_ms": 87.3,
+        "dropped": 1,
+        "main_stream": "640x360 H.264"
+      },
+      {
+        "camera": "Office NVR \u00b7 Channel 3",
+        "detectors": [
+          "yolo"
+        ],
+        "target_fps": 4.0,
+        "effective_fps": 3.73,
+        "latency_ms": 53.2,
+        "dropped": 2,
+        "main_stream": "1280x720 H.264"
+      },
+      {
+        "camera": "Office NVR \u00b7 Channel 4",
+        "detectors": [
+          "yolo"
+        ],
+        "target_fps": 4.0,
+        "effective_fps": 3.75,
+        "latency_ms": 68.3,
+        "dropped": 1,
+        "main_stream": "1280x720 H.264"
+      },
+      {
+        "camera": "Waterhole",
+        "detectors": [
+          "wildlife"
+        ],
+        "target_fps": 4.0,
+        "effective_fps": 3.44,
+        "latency_ms": 66.5,
+        "dropped": 5,
+        "main_stream": "1280x720 H.264"
+      },
+      {
+        "camera": "Barn (via gateway)",
+        "detectors": [
+          "yolo"
+        ],
+        "target_fps": null,
+        "effective_fps": 0.0,
+        "latency_ms": null,
+        "dropped": 0,
+        "main_stream": "1280x720 H.264"
+      }
+    ]
   }
 ]

@@ -35,7 +35,11 @@ PATHS = {
     "nvr/ch3": "plaza.mp4",
     "nvr/ch4": "wildlife.mp4",
     "wild/main": "wildlife.mp4",
+    "clock/main": "",  # generated: wall clock + frame number (latency tests)
 }
+CLOCK = "clock/main"
+# main stream -> its sub-stream, published by the same ffmpeg process so both show the same moment
+SUB_OF = {"Streaming/Channels/101": "Streaming/Channels/102"}
 CONFIG = """
 logLevel: warn
 rtspAddress: 127.0.0.1:18554
@@ -86,10 +90,22 @@ def main() -> None:
     time.sleep(1.5)
 
     def publish(path: str) -> subprocess.Popen[bytes]:
-        return subprocess.Popen([ffmpeg.ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-re", "-stream_loop", "-1", "-i", str(MEDIA / PATHS[path]),
-                                 "-c", "copy", "-f", "rtsp", "-rtsp_transport", "tcp", f"rtsp://publisher:simpublish@127.0.0.1:18554/{path}"])
+        out = lambda p: ["-f", "rtsp", "-rtsp_transport", "tcp", f"rtsp://publisher:simpublish@127.0.0.1:18554/{p}"]  # noqa: E731
+        if path == CLOCK:
+            # a latency test camera: the wall-clock time and frame number burned into the picture
+            font = "C\:/Windows/Fonts/arial.ttf"
+            text = f"drawtext=fontfile='{font}':text='%{{localtime\:%H.%M.%S}} f%{{n}}':fontsize=90:fontcolor=white:box=1:boxcolor=black@0.7:x=40:y=40"
+            return subprocess.Popen([ffmpeg.ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-re", "-f", "lavfi", "-i", "testsrc2=size=1280x720:rate=30",
+                                     "-vf", text, "-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency", "-g", "30", "-bf", "0", *out(path)])
+        cmd = [ffmpeg.ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-re", "-stream_loop", "-1", "-i", str(MEDIA / PATHS[path]),
+               "-map", "0:v", "-c", "copy", *out(path)]
+        if path in SUB_OF:
+            # like a real camera, the sub-stream is the same picture at the same moment (one source, two encodings)
+            cmd += ["-map", "0:v", "-vf", "scale=640:360", "-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency",
+                    "-g", "30", "-bf", "0", *out(SUB_OF[path])]
+        return subprocess.Popen(cmd)
 
-    cams = {path: publish(path) for path in PATHS}
+    cams = {path: publish(path) for path in PATHS if path not in SUB_OF.values()}
     if not a.no_onvif:
         procs.append(subprocess.Popen([sys.executable, str(HERE / "onvif_sim.py")]))
     print("simulated cameras running: rtsp://admin:***@127.0.0.1:18554/<path>; ONVIF on :18080 (camera) and :18081 (NVR)", flush=True)

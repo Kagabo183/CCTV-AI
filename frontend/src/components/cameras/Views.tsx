@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ago, clock, countsText, cams, summarizeEvents, type Camera, type CameraEvent, type Gateway } from "@/lib/cameras";
+import { ago, BOX_SYNC_DELAY_MS, clock, countsText, cams, MAX_BOX_AGE_S, summarizeEvents, useLiveDetections, type Camera, type CameraEvent, type Gateway } from "@/lib/cameras";
 import { CameraIcon, PlusIcon, ServerIcon, TrashIcon } from "../icons";
 import { StateBadge } from "./CameraGrid";
 import { LivePlayer } from "./LivePlayer";
@@ -12,13 +12,18 @@ import { Problem } from "./AddCameraWizard";
 export function LiveWall({ cameras, onOpen }: { cameras: Camera[]; onOpen: (c: Camera) => void }) {
   const online = cameras.filter((c) => c.kind !== "nvr" && c.permissions.includes("live_view"));
   const [layout, setLayout] = useState<1 | 4 | 9>(4);
+  const [boxes, setBoxes] = useState(true);
+  const detections = useLiveDetections(true); // also feeds the counts under each tile
   const shown = online.slice(0, layout);
   return (
     <div className="flex h-full flex-col gap-3 p-3 lg:p-4">
       <div className="flex items-center gap-3">
         <h1 className="text-xl font-semibold tracking-tight">Live</h1>
         <p className="text-sm text-muted">{online.length > layout ? `Showing ${layout} of ${online.length} cameras` : `${online.length} camera${online.length === 1 ? "" : "s"}`} · data-saver streams</p>
-        <div role="radiogroup" aria-label="Layout" className="ml-auto inline-flex rounded-lg border border-line p-0.5 text-xs">
+        <button onClick={() => setBoxes(!boxes)} aria-pressed={boxes} className={`ml-auto min-h-9 cursor-pointer rounded-lg px-3 text-xs ${boxes ? "bg-accent/15 text-accent" : "text-muted hover:bg-panel-2"}`}>
+          AI boxes {boxes ? "on" : "off (data saver)"}
+        </button>
+        <div role="radiogroup" aria-label="Layout" className="inline-flex rounded-lg border border-line p-0.5 text-xs">
           {([1, 4, 9] as const).map((n) => (
             <button key={n} role="radio" aria-checked={layout === n} onClick={() => setLayout(n)} className={`min-h-8 cursor-pointer rounded-md px-2.5 ${layout === n ? "bg-panel-2" : "text-muted hover:text-text"}`}>
               {n === 1 ? "1" : n === 4 ? "2×2" : "3×3"}
@@ -29,23 +34,25 @@ export function LiveWall({ cameras, onOpen }: { cameras: Camera[]; onOpen: (c: C
       {online.length === 0 ? (
         <p className="text-sm text-muted">No cameras yet.</p>
       ) : (
-        <ul className={`grid min-h-0 flex-1 gap-2 ${layout === 1 ? "grid-cols-1" : layout === 4 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2 lg:grid-cols-3"}`}>
-          {shown.map((c) => (
-            <li key={c.id} className="relative overflow-hidden rounded-xl border border-line bg-black">
-              <div className="aspect-video">
-                <LivePlayer cameraId={c.id} quality={layout === 1 ? "auto" : "sub"} compact={layout !== 1} label={c.name} objects={c.live?.objects} resolution={c.live?.resolution} showBoxes={layout === 1} />
-              </div>
+        <ul className={`grid content-start gap-2 ${layout === 1 ? "mx-auto w-full max-w-6xl grid-cols-1" : layout === 4 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2 lg:grid-cols-3"}`}>
+          {shown.map((c) => {
+            const d = detections[c.id];
+            const live = c.state === "online" && d?.state === "online";
+            return (
+            <li key={c.id} className="relative aspect-video overflow-hidden rounded-xl border border-line bg-black">
+              <LivePlayer cameraId={c.id} quality={boxes ? c.ai_stream : layout === 1 ? "auto" : "sub"} compact={layout !== 1} label={c.name} objects={d?.objects} resolution={d?.resolution ?? undefined} showBoxes={boxes && live && (d?.age_s ?? 99) < MAX_BOX_AGE_S} syncDelayMs={boxes ? BOX_SYNC_DELAY_MS : 0} />
               <button onClick={() => onOpen(c)} className="absolute inset-x-0 bottom-0 flex cursor-pointer items-center gap-2 bg-gradient-to-t from-black/85 to-transparent px-3 pb-2 pt-6 text-left">
                 <span className="truncate text-sm font-medium text-white">{c.name}</span>
-                <span className="ml-auto truncate text-xs text-white/80">{c.live ? countsText(c.live.counts) : ""}</span>
+                <span className="ml-auto truncate text-xs text-white/80">{live && d ? countsText(d.counts) : ""}</span>
               </button>
               {c.state !== "online" && (
                 <div className="absolute left-2 top-2">
-                  <StateBadge state={c.state} small onMedia />
+                  <StateBadge state={c.state} diagnosis={c.health.diagnosis} small onMedia />
                 </div>
               )}
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </div>

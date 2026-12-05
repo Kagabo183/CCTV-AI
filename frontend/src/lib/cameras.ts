@@ -2,6 +2,7 @@
 // The browser never receives camera passwords, gateway secrets or RTSP URLs with credentials:
 // live video is opened with a short-lived token scoped to one camera stream.
 
+import { useEffect as _useEffect, useState as _useState } from "react";
 import { ApiError } from "./api";
 
 export type CameraState = "online" | "offline" | "connecting" | "auth_failed" | "stream_error" | "gateway_offline" | "disconnected";
@@ -40,6 +41,7 @@ export type Camera = {
   streams: StreamInfo[];
   channel: string | null;
   ai_profile: Record<string, boolean>;
+  ai_stream: "main" | "sub";
   health: {
     diagnosis?: string;
     bitrate_kbps?: number | null;
@@ -199,6 +201,7 @@ export const cams = {
   ptzInfo: (id: string) => call<{ presets: { token: string; name: string }[]; position: { pan: number | null; tilt: number | null; zoom: number | null } }>(`/cameras/${id}/ptz`),
   ptz: (id: string, b: { action: "move" | "stop" | "preset"; pan?: number; tilt?: number; zoom?: number; preset?: string }) =>
     call<{ ok: boolean }>(`/cameras/${id}/ptz`, { method: "POST", body: body(b) }),
+  liveDetections: () => call<Record<string, { state: CameraState; at: string | null; age_s: number | null; resolution: [number, number] | null; objects: LiveObject[]; counts: Record<string, number> }>>("/cameras-live"),
   recentEvents: (minutes = 60, limit = 50) => call<CameraEvent[]>(`/cameras-events?minutes=${minutes}&limit=${limit}`),
   connectors: () => call<Connector[]>("/cameras-connectors"),
   recordings: (id: string) => call<{ recording: boolean; retention: string; spans: { start: string; duration: number }[] }>(`/cameras/${id}/recordings`),
@@ -230,7 +233,7 @@ export const DIAGNOSIS_HINT: Record<string, string> = {
   NETWORK_UNREACHABLE: "The camera's network cannot be reached from here.",
   AUTHENTICATION_FAILED: "The camera rejected the username or password.",
   INVALID_CREDENTIALS: "The camera needs a username and password.",
-  LINK_EXPIRED: "The stream link was refused: its access token has probably expired. Paste a new link in Settings.",
+  LINK_EXPIRED: "This link has expired (links with ?token= only work for a limited time). Open the camera and paste a fresh link.",
   STREAM_NOT_FOUND: "The camera answers, but this video stream does not exist (it may have restarted or the path changed).",
   STREAM_TIMEOUT: "The camera connected but sent no video in time.",
   UNSUPPORTED_CODEC: "The camera sends a video format Visionary cannot read.",
@@ -322,3 +325,37 @@ export function summarizeEvents(events: CameraEvent[]): EventLine[] {
   }
   return out;
 }
+
+
+export type LiveDetections = Awaited<ReturnType<typeof cams.liveDetections>>;
+
+/** Live AI boxes for every camera, refreshed every 0.25 s while a live view is open (the AI reads ~4 frames/s). */
+export function useLiveDetections(enabled = true): LiveDetections {
+  const [data, setData] = _useState<LiveDetections>({});
+  _useEffect(() => {
+    if (!enabled) return;
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = () =>
+      cams
+        .liveDetections()
+        .then((d) => alive && setData(d))
+        .catch(() => undefined)
+        .finally(() => {
+          if (alive) timer = setTimeout(tick, 250);
+        });
+    timer = setTimeout(tick, 0);
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [enabled]);
+  return data;
+}
+
+/** Boxes older than this are hidden rather than drawn where the object used to be. */
+export const MAX_BOX_AGE_S = 1.2;
+
+/** Measured with the clock test camera: AI boxes describe the picture about 0.6 s after viewers see it.
+ *  While boxes are on, the video is held back by this much so both show the same moment. */
+export const BOX_SYNC_DELAY_MS = 600;
