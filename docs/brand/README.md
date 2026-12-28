@@ -6,24 +6,23 @@ SVGs are the masters. The lettering is converted to outlines, so no font is need
 
 | Use | File |
 | --- | --- |
-| Dark backgrounds (default) | `solla-logo-on-dark.svg` |
-| Light backgrounds | `solla-logo-on-light.svg` |
+| Light backgrounds (default, orange and black) | `solla-logo-on-light.svg` |
+| Dark backgrounds (orange and white) | `solla-logo-on-dark.svg` |
 | Narrow or square spaces | `solla-logo-stacked-on-dark.svg`, `solla-logo-stacked-on-light.svg` |
 | Symbol only | `solla-mark-*.svg` |
 | One colour (print, engraving, coloured backgrounds) | `*-white.svg`, `*-black.svg` |
-| Hero images and splash screens | `solla-logo-glow.svg` (navy background included) |
+| Hero images and splash screens | `solla-logo-glow.svg` (black background included) |
 | App icon | `solla-app-icon.svg` (rounded), `solla-app-icon-square.svg` (for stores that round it themselves) |
 | Browser tab, 48px and below | `solla-favicon.svg`, `favicon.ico` |
 
 ## Colours
 
-| | On dark | On light |
+| | On light | On dark |
 | --- | --- | --- |
-| Wordmark "solla" | `#FF7A00` | `#F06400` |
-| Wordmark "ai" | `#FFA724` | `#F06400` |
-| Warm gradient | `#FF6A2B` → `#FF9A2E` → `#FFD04A` | `#F04E0F` → `#F97A0A` → `#F7A800` |
-| Blue gradient | `#5CCBFF` → `#2A8CFF` | `#22A6F2` → `#0F62E0` |
-| Navy background | `#070C18` | |
+| Upper-left half and "solla" | Orange `#FF7A00` | Orange `#FF7A00` |
+| Lower-right half and "ai" | Black `#0A0A0A` | White `#FFFFFF` |
+
+The line changes colour exactly at the centre of the S. Black is not visible on dark backgrounds, so white replaces it there.
 
 Lettering is based on Poppins (Bold and Regular).
 
