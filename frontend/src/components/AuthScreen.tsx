@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import type { User } from "@/lib/types";
-import { LogoMark, Wordmark } from "./Logo";
+import { EyeIcon } from "./icons";
 
 export function AuthScreen({ onAuthed }: { onAuthed: (user: User) => void }) {
   const [mode, setMode] = useState<"login" | "register">("login");
@@ -104,9 +104,11 @@ export function AuthScreen({ onAuthed }: { onAuthed: (user: User) => void }) {
 
 export function Brand() {
   return (
-    <div className="flex items-center gap-3">
-      <LogoMark width={48} height={48} />
-      <Wordmark className="h-7 w-auto" />
+    <div className="flex items-center gap-2.5">
+      <div className="grid h-8 w-8 place-items-center rounded-lg bg-accent/15 text-accent ring-1 ring-accent/30">
+        <EyeIcon width={17} height={17} />
+      </div>
+      <span className="text-[15px] font-semibold tracking-tight">Visionary</span>
     </div>
   );
 }

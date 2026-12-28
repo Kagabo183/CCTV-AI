@@ -1,11 +1,11 @@
-"""Events reported BY the camera (ONVIF pull point), next to solla ai's own AI events.
+"""Events reported BY the camera (ONVIF pull point), next to Visionary's own AI events.
 
 For every ONVIF camera whose device offers an event service: subscribe (CreatePullPointSubscription), pull
 messages every few seconds, renew the subscription before it expires, and reconnect with exponential backoff.
 Known topics become plain events; anything else is kept as a generic "camera_event" with its topic.
 
 These are the camera's claims (its own motion detector, tamper alarm, line/field rules), stored with
-evidence level "device" and detector "onvif", so the assistant and the UI never mix them up with solla ai's
+evidence level "device" and detector "onvif", so the assistant and the UI never mix them up with Visionary's
 detections.
 """
 

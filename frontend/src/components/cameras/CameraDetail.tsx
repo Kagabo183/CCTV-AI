@@ -195,7 +195,7 @@ function ToolButton({ active, onClick, label, children }: { active: boolean; onC
 }
 
 function QualityBadge({ stats }: { stats: LiveStats }) {
-  const tone = { good: "bg-ok", fair: "bg-warn", poor: "bg-danger" }[stats.quality];
+  const tone = { good: "bg-accent", fair: "bg-warn", poor: "bg-danger" }[stats.quality];
   const detail = [stats.rttMs != null ? `${stats.rttMs} ms` : null, stats.fps != null ? `${stats.fps} fps` : null, stats.lossPct ? `${stats.lossPct}% lost` : null, stats.relayed ? "relayed" : null]
     .filter(Boolean)
     .join(" · ");
@@ -330,7 +330,7 @@ export function Activity({ cam, onOpen }: { cam: Camera; onOpen?: (e: Evidence) 
           })}
         </ol>
       )}
-      <p className="mt-2 text-[11px] text-faint">“camera” marks alarms reported by the camera itself; the rest come from solla aicome from solla ai&apos;s AIapos;s own analysis.</p>
+      <p className="mt-2 text-[11px] text-faint">“camera” marks alarms reported by the camera itself; the rest come from Visionary&apos;s AI.</p>
     </div>
   );
 }

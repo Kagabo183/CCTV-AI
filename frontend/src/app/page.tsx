@@ -61,7 +61,7 @@ export default function Home() {
   if (user === undefined) {
     return (
       <div className="grid h-full place-items-center text-sm text-faint" role="status">
-        {offline ? "Connecting to the solla ai server…" : "Loading…"}
+        {offline ? "Connecting to the Visionary server…" : "Loading…"}
       </div>
     );
   }

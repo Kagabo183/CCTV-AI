@@ -347,7 +347,7 @@ function Models({ runs, selectedRunId, onSelectRun, onRun, onCancel }: { runs: V
 }
 
 function StatusDot({ status }: { status: VisionRun["status"] }) {
-  const cls = status === "completed" ? "bg-ok" : status === "running" || status === "queued" ? "animate-pulse bg-warn" : status === "cancelled" ? "bg-faint" : "bg-danger";
+  const cls = status === "completed" ? "bg-accent" : status === "running" || status === "queued" ? "animate-pulse bg-warn" : status === "cancelled" ? "bg-faint" : "bg-danger";
   return <span className={`h-1.5 w-1.5 rounded-full ${cls}`} aria-hidden />;
 }
 
@@ -379,7 +379,7 @@ function Comparison({ runs, selectedRunId }: { runs: VisionRun[]; selectedRunId:
     <div className="overflow-x-auto">
       <table className="w-full min-w-[520px] text-xs tabular">
         <caption className="px-4 pb-1 pt-3 text-left text-xs text-muted">
-          Model comparison on this video. <span className="text-ok">Green</span> marks the best value in a row.
+          Model comparison on this video. <span className="text-accent">Green</span> marks the best value in a row.
         </caption>
         <thead>
           <tr className="text-left text-faint">
@@ -405,7 +405,7 @@ function Comparison({ runs, selectedRunId }: { runs: VisionRun[]; selectedRunId:
                   {row.hint && <span className="mt-0.5 block text-[11px] text-faint">{row.hint}</span>}
                 </th>
                 {runs.map((r, i) => (
-                  <td key={r.id} className={`px-4 py-2 align-top font-mono ${target !== undefined && nums[i] === target ? "text-ok" : ""}`}>
+                  <td key={r.id} className={`px-4 py-2 align-top font-mono ${target !== undefined && nums[i] === target ? "text-accent" : ""}`}>
                     {row.value(r)}
                     {target !== undefined && nums[i] === target && <span className="sr-only"> (best)</span>}
                   </td>

@@ -5,8 +5,7 @@ import { formatTime, playBase64Audio } from "@/lib/api";
 import { providerLabel } from "@/lib/findings";
 import type { Audio, Conversation, Message, PublicConfig, VideoSource } from "@/lib/types";
 import { useRecorder } from "@/lib/useRecorder";
-import { AlertIcon, CameraIcon, ChevronDownIcon, HistoryIcon, MicIcon, PlayIcon, PlusIcon, SendIcon, SpeakerIcon, StopIcon } from "./icons";
-import { LogoMark } from "./Logo";
+import { AlertIcon, CameraIcon, ChevronDownIcon, EyeIcon, HistoryIcon, MicIcon, PlayIcon, PlusIcon, SendIcon, SpeakerIcon, StopIcon } from "./icons";
 
 export type PendingState = null | { kind: "text" | "voice"; phase: "transcribing" | "analyzing" };
 
@@ -325,7 +324,7 @@ function UserBubble({ message }: { message: Message }) {
 }
 
 function certainty(c: number, rw: boolean) {
-  if (c >= 0.7) return { label: rw ? "Byizewe" : "Confident", cls: "bg-ok" };
+  if (c >= 0.7) return { label: rw ? "Byizewe" : "Confident", cls: "bg-accent" };
   if (c >= 0.4) return { label: rw ? "Hafi kwizerwa" : "Fairly sure", cls: "bg-warn" };
   return { label: rw ? "Ntibyizewe neza" : "Not sure", cls: "bg-danger" };
 }
@@ -339,7 +338,7 @@ function AssistantMessage({ message, source, audio, onSeek, rw }: { message: Mes
   return (
     <article className="flex gap-3">
       <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-accent/15 text-accent" aria-hidden>
-        <LogoMark compact width={18} height={18} />
+        <EyeIcon width={15} height={15} />
       </div>
       <div className="min-w-0 flex-1 space-y-3">
         <p className="text-[15px] leading-relaxed">{message.content}</p>
@@ -452,7 +451,7 @@ function Thinking({ phase, rw }: { phase: "transcribing" | "analyzing"; rw: bool
   return (
     <div className="flex gap-3" role="status">
       <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-accent/15 text-accent" aria-hidden>
-        <LogoMark compact width={18} height={18} />
+        <EyeIcon width={15} height={15} />
       </div>
       <div className="flex items-center gap-2.5 text-sm text-muted">
         <span className="flex gap-1" aria-hidden>

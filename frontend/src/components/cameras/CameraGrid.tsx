@@ -8,8 +8,8 @@ export function StateBadge({ state, small = false, onMedia = false, diagnosis }:
   // a link with its own ?token= that stopped working is not a login problem: the user never typed a password
   const s = diagnosis === "LINK_EXPIRED" ? ({ label: "Link expired", tone: "warn" } as const) : (STATE_LABEL[state] ?? STATE_LABEL.connecting);
   // over video/pictures the badge needs its own dark backdrop to stay readable on bright scenes
-  const tone = onMedia ? "text-white border-white/10 bg-black/70 backdrop-blur" : { ok: "text-ok border-ok/30 bg-ok/10", warn: "text-warn border-warn/30 bg-warn/10", bad: "text-danger border-danger/30 bg-danger/10", idle: "text-muted border-line-2 bg-panel-2" }[s.tone];
-  const dot = { ok: "bg-ok", warn: "bg-warn animate-pulse", bad: "bg-danger", idle: "bg-faint" }[s.tone];
+  const tone = onMedia ? "text-white border-white/10 bg-black/70 backdrop-blur" : { ok: "text-accent border-accent/30 bg-accent/10", warn: "text-warn border-warn/30 bg-warn/10", bad: "text-danger border-danger/30 bg-danger/10", idle: "text-muted border-line-2 bg-panel-2" }[s.tone];
+  const dot = { ok: "bg-accent", warn: "bg-warn animate-pulse", bad: "bg-danger", idle: "bg-faint" }[s.tone];
   return (
     <span className={`inline-flex items-center gap-1.5 rounded-full border ${small ? "px-2 py-0.5 text-[11px]" : "px-2.5 py-1 text-xs"} font-medium ${tone}`}>
       <span className={`h-1.5 w-1.5 rounded-full ${dot}`} aria-hidden />
@@ -47,7 +47,7 @@ export function CameraGrid({ cameras, overview, onOpen, onAdd, loading }: { came
 
       {overview && !overview.media_server && (
         <p className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger" role="alert">
-          The live video server is not running, so cameras cannot be shown. Restart the solla ai backend.
+          The live video server is not running, so cameras cannot be shown. Restart the Visionary backend.
         </p>
       )}
 
@@ -102,7 +102,7 @@ export function CameraGrid({ cameras, overview, onOpen, onAdd, loading }: { came
                     )}
                   </div>
                   {c.gateway_id && (
-                    <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-white/80" title="Connected through a solla ai Gateway">
+                    <span className="absolute right-2 top-2 inline-flex items-center gap-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] text-white/80" title="Connected through a Visionary Gateway">
                       <ServerIcon width={11} height={11} aria-hidden /> via gateway
                     </span>
                   )}
@@ -127,7 +127,7 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
       <CameraIcon className="mx-auto text-faint" width={30} height={30} aria-hidden />
       <p className="mt-3 font-medium">Connect your first camera</p>
       <p className="mx-auto mt-1 max-w-md text-sm text-muted">
-        solla ai works with ONVIF and RTSP cameras, NVR/DVR recorders, and cameras on another site through a solla ai Gateway. You will test the connection before anything is saved.
+        Visionary works with ONVIF and RTSP cameras, NVR/DVR recorders, and cameras on another site through a Visionary Gateway. You will test the connection before anything is saved.
       </p>
       <button onClick={onAdd} className="mt-4 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg bg-accent px-4 text-sm font-semibold text-accent-ink hover:brightness-110">
         <PlusIcon width={16} height={16} aria-hidden /> Add camera

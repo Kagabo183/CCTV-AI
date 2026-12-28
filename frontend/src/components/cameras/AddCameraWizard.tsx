@@ -20,8 +20,8 @@ const CHECK_LABEL: Record<string, string> = {
 };
 
 const WHERE: { id: Where; title: string; text: string }[] = [
-  { id: "local", title: "Same network", text: "The camera is on the same local network as this solla ai server." },
-  { id: "gateway", title: "Another site, through a solla ai Gateway", text: "Recommended for cameras somewhere else. A small gateway on that network connects out to solla ai: no router changes." },
+  { id: "local", title: "Same network", text: "The camera is on the same local network as this Visionary server." },
+  { id: "gateway", title: "Another site, through a Visionary Gateway", text: "Recommended for cameras somewhere else. A small gateway on that network connects out to Visionary: no router changes." },
   { id: "internet", title: "Internet stream address", text: "The camera or its recorder already publishes a stream on the Internet (public address or web link)." },
   { id: "cloud", title: "Manufacturer's cloud", text: "The camera is registered with its maker's cloud service (for example Imou)." },
 ];
@@ -193,7 +193,7 @@ export function AddCameraWizard({ onClose, onAdded }: { onClose: () => void; onA
               {where === "gateway" &&
                 (gateways.length === 0 ? (
                   <Note>
-                    No solla ai Gateway yet. Create one under <strong>Gateways</strong> and install it on a computer at that site (it takes two commands), then come back here.
+                    No Visionary Gateway yet. Create one under <strong>Gateways</strong> and install it on a computer at that site (it takes two commands), then come back here.
                   </Note>
                 ) : (
                   <div>
@@ -218,7 +218,7 @@ export function AddCameraWizard({ onClose, onAdded }: { onClose: () => void; onA
                     <>Imou cloud cameras connect through the official Imou Open Platform. This connector has not been verified with a real Imou account yet.</>
                   ) : (
                     <>
-                      Cloud connectors use each manufacturer&apos;s official platform. Imou needs a developer app set up on the solla ai server (IMOU_APP_ID). Until then, add the camera as an ONVIF or RTSP camera on its own network, or through a solla ai Gateway.
+                      Cloud connectors use each manufacturer&apos;s official platform. Imou needs a developer app set up on the Visionary server (IMOU_APP_ID). Until then, add the camera as an ONVIF or RTSP camera on its own network, or through a Visionary Gateway.
                     </>
                   )}
                 </Note>
@@ -317,7 +317,7 @@ export function AddCameraWizard({ onClose, onAdded }: { onClose: () => void; onA
               </p>
               {publicAddress && (
                 <Note tone="warn">
-                  Cameras reachable directly from the Internet are a common target for attacks. If this camera is on a private network, a solla ai Gateway is safer: it needs no open ports.
+                  Cameras reachable directly from the Internet are a common target for attacks. If this camera is on a private network, a Visionary Gateway is safer: it needs no open ports.
                 </Note>
               )}
               {kind === "rtsp" && (
@@ -325,7 +325,7 @@ export function AddCameraWizard({ onClose, onAdded }: { onClose: () => void; onA
                   <summary className="cursor-pointer text-sm font-medium">Advanced settings</summary>
                   <div className="mt-3 space-y-3">
                     <Field id="sub" label="Sub-stream link (optional)" hint="A smaller stream for phones, the live wall and the AI. Saves bandwidth." value={subUrl} onChange={setSubUrl} placeholder="rtsp://" mono />
-                    <p className="text-xs text-faint">Video is pulled over RTSP/TCP by solla ai&apos;s media server and shown to browsers as WebRTC. Cameras are never exposed to viewers directly.</p>
+                    <p className="text-xs text-faint">Video is pulled over RTSP/TCP by Visionary&apos;s media server and shown to browsers as WebRTC. Cameras are never exposed to viewers directly.</p>
                   </div>
                 </details>
               )}
@@ -343,7 +343,7 @@ export function AddCameraWizard({ onClose, onAdded }: { onClose: () => void; onA
               {probe && (
                 <>
                   {probe.ok ? (
-                    <p className="flex items-center gap-2 rounded-lg border border-ok/30 bg-ok/10 px-3 py-2 text-sm text-ok">
+                    <p className="flex items-center gap-2 rounded-lg border border-accent/30 bg-accent/10 px-3 py-2 text-sm text-accent">
                       <CheckIcon width={16} height={16} aria-hidden /> Connected. {probe.device.model ? `${probe.device.manufacturer ?? ""} ${probe.device.model}` : ""}
                     </p>
                   ) : (
@@ -425,7 +425,7 @@ export function CheckList({ checks }: { checks: ProbeResult["checks"] }) {
       {checks.map((c, i) => (
         <li key={i} className="flex items-start gap-3 px-3 py-2">
           <span
-            className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${c.ok ? "bg-ok/15 text-ok" : c.ok === false ? "bg-danger/15 text-danger" : "bg-panel-2 text-faint"}`}
+            className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full ${c.ok ? "bg-accent/15 text-accent" : c.ok === false ? "bg-danger/15 text-danger" : "bg-panel-2 text-faint"}`}
             aria-label={c.ok ? "passed" : c.ok === false ? "failed" : "not applicable"}
           >
             {c.ok ? <CheckIcon width={12} height={12} /> : c.ok === false ? <XIcon width={11} height={11} /> : "–"}

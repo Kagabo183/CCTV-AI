@@ -180,7 +180,7 @@ export function GatewaysView() {
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Gateways</h1>
         <p className="mt-1 max-w-2xl text-sm text-muted">
-          A gateway is a small computer (PC, mini-PC or Raspberry Pi) on a site with cameras. It connects out to solla ai over the Internet, so you do not open ports on the router or expose cameras.
+          A gateway is a small computer (PC, mini-PC or Raspberry Pi) on a site with cameras. It connects out to Visionary over the Internet, so you do not open ports on the router or expose cameras.
         </p>
       </div>
 
@@ -235,7 +235,7 @@ python -m gateway_agent.visionary_gateway run`}
         <ul className="space-y-2">
           {list.map((g) => (
             <li key={g.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-panel p-3">
-              <ServerIcon width={18} height={18} className={g.status === "online" ? "text-ok" : "text-faint"} aria-hidden />
+              <ServerIcon width={18} height={18} className={g.status === "online" ? "text-accent" : "text-faint"} aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">
                   {g.name} {g.location && <span className="font-normal text-muted">· {g.location}</span>}
@@ -244,7 +244,7 @@ python -m gateway_agent.visionary_gateway run`}
                   {g.status === "pending" ? "Waiting for installation" : g.status === "online" ? `Online · version ${g.version ?? "?"} · ${g.camera_count ?? 0} camera(s) · last heartbeat ${ago(g.last_heartbeat_at)}` : `Offline · ${g.camera_count ?? 0} camera(s) · last heartbeat ${ago(g.last_heartbeat_at)}`}
                 </p>
               </div>
-              <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${g.status === "online" ? "bg-ok/10 text-ok" : g.status === "pending" ? "bg-warn/10 text-warn" : "bg-danger/10 text-danger"}`}>{g.status}</span>
+              <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${g.status === "online" ? "bg-accent/10 text-accent" : g.status === "pending" ? "bg-warn/10 text-warn" : "bg-danger/10 text-danger"}`}>{g.status}</span>
               <button
                 onClick={async () => {
                   if (!window.confirm(`Revoke “${g.name}”? It is disconnected at once and its cameras stop.`)) return;

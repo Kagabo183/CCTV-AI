@@ -1,4 +1,4 @@
-"""Minimal ONVIF device simulator for testing solla ai's ONVIF client (NOT a full ONVIF implementation).
+"""Minimal ONVIF device simulator for testing Visionary's ONVIF client (NOT a full ONVIF implementation).
 
 Two devices, each on its own HTTP port:
   18080  "Simulated Hikvision DS-2CD2143G2" camera  Profile T (Media2) + Profile S (Media1), 2 profiles (main/sub)

@@ -1,4 +1,4 @@
-# solla ai: talk to your cameras in Kinyarwanda
+# Visionary: talk to your cameras in Kinyarwanda
 
 Phase 1: register a **video URL** or **upload a video file**, open it, and ask questions by text or voice. Answers are grounded in the video, with clickable timestamps. Gemini is the first video analyzer, behind a replaceable `VideoAnalyzer` interface.
 

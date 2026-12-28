@@ -1,4 +1,4 @@
-"""solla ai Gateway agent: runs on the customer's network, next to the cameras.
+"""Visionary Gateway agent: runs on the customer's network, next to the cameras.
 
     python -m gateway_agent.visionary_gateway enroll --hub https://visionary.example --token vge_...   # once
     python -m gateway_agent.visionary_gateway run                                                     # as a service
@@ -248,7 +248,7 @@ def enroll(hub: str, token: str, state_file: Path) -> None:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="solla ai Gateway")
+    ap = argparse.ArgumentParser(description="Visionary Gateway")
     ap.add_argument("--state", type=Path, default=Path(__file__).with_name("gateway.json"))
     sub = ap.add_subparsers(dest="cmd", required=True)
     e = sub.add_parser("enroll")

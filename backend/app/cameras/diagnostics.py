@@ -34,9 +34,9 @@ class Diagnosis(str, Enum):
 
 GUIDANCE: dict[Diagnosis, tuple[str, str]] = {
     Diagnosis.DNS_FAILED: ("The camera's host name could not be resolved.", "Check the address, or use the camera's IP address."),
-    Diagnosis.NETWORK_UNREACHABLE: ("Nothing answered at this address from the solla ai server.", "Check that the camera is on the same network as the server or gateway, and that the IP address is right."),
+    Diagnosis.NETWORK_UNREACHABLE: ("Nothing answered at this address from the Visionary server.", "Check that the camera is on the same network as the server or gateway, and that the IP address is right."),
     Diagnosis.CAMERA_OFFLINE: ("The camera is not answering.", "Check the camera's power and network cable or Wi-Fi, then try again."),
-    Diagnosis.NOT_ALLOWED_NETWORK: ("This address is on a private network solla ai is not allowed to reach.", "Add the network to CAMERA_PRIVATE_NETWORKS, or connect the camera through a solla ai Gateway on its network."),
+    Diagnosis.NOT_ALLOWED_NETWORK: ("This address is on a private network Visionary is not allowed to reach.", "Add the network to CAMERA_PRIVATE_NETWORKS, or connect the camera through a Visionary Gateway on its network."),
     Diagnosis.ONVIF_DISABLED: ("The camera does not answer ONVIF requests.", "Enable ONVIF in the camera's web settings (often under Network > Integration), or add it with its RTSP address."),
     Diagnosis.RTSP_DISABLED: ("The camera does not accept RTSP connections on this port.", "Enable RTSP in the camera settings and check the RTSP port (usually 554)."),
     Diagnosis.AUTHENTICATION_FAILED: ("The camera is reachable but rejected the username or password.", "Check the credentials. Some cameras need a separate ONVIF user created in their web settings."),
@@ -45,8 +45,8 @@ GUIDANCE: dict[Diagnosis, tuple[str, str]] = {
     Diagnosis.INVALID_CREDENTIALS: ("The camera needs a username and password.", "Enter the camera's username and password."),
     Diagnosis.STREAM_NOT_FOUND: ("The camera is reachable but this stream path does not exist.", "Use Find cameras / ONVIF to get the right path, or check the manufacturer's RTSP URL format."),
     Diagnosis.STREAM_TIMEOUT: ("The camera accepted the connection but sent no video in time.", "The camera may be overloaded or the network slow; try the sub stream or check the connection."),
-    Diagnosis.UNSUPPORTED_CODEC: ("The stream uses a codec solla ai cannot decode.", "Set the camera stream to H.264 (or H.265) in its video settings."),
-    Diagnosis.GATEWAY_OFFLINE: ("The solla ai Gateway for this camera's site is offline.", "Check that the gateway device is powered on and connected to the Internet."),
+    Diagnosis.UNSUPPORTED_CODEC: ("The stream uses a codec Visionary cannot decode.", "Set the camera stream to H.264 (or H.265) in its video settings."),
+    Diagnosis.GATEWAY_OFFLINE: ("The Visionary Gateway for this camera's site is offline.", "Check that the gateway device is powered on and connected to the Internet."),
     Diagnosis.PROPRIETARY_PROTOCOL: ("This camera only speaks its manufacturer's own protocol (no ONVIF or RTSP found).", "Check whether the model can enable ONVIF/RTSP; otherwise it needs a manufacturer integration."),
     Diagnosis.PROVIDER_API_UNAVAILABLE: ("The manufacturer's cloud integration is not configured or not reachable.", "Ask an administrator to add the manufacturer's official API credentials."),
     Diagnosis.UNKNOWN_ERROR: ("An unexpected error occurred while connecting.", "Try again; if it persists, check the server logs (passwords are never logged)."),

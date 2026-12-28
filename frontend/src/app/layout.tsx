@@ -7,7 +7,7 @@ const sans = Fira_Sans({ variable: "--font-sans-family", subsets: ["latin"], wei
 const mono = Fira_Code({ variable: "--font-mono-family", subsets: ["latin"], weight: ["400", "500"] });
 
 export const metadata: Metadata = {
-  title: "solla ai · Talk to your cameras",
+  title: "Visionary · Talk to your cameras",
   description: "Ask your CCTV cameras questions in Kinyarwanda.",
 };
 
