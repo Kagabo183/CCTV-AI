@@ -142,7 +142,7 @@ export function LivePlayer({
             statsTimer = setInterval(sample, 2000);
           }
           if (pc.connectionState === "failed")
-            fail("Unable to connect: the network between this device and Visionary blocks live video. A relay (TURN) server may be needed. Retrying…");
+            fail("Unable to connect: the network between this device and solla ai blocks live video. A relay (TURN) server may be needed. Retrying…");
           if (pc.connectionState === "disconnected") fail("The live connection dropped. Reconnecting…");
         };
         await pc.setLocalDescription(await pc.createOffer());

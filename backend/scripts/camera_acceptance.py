@@ -142,7 +142,7 @@ def main() -> int:
             got = r.get("diagnosis") or r.get("code")
             check(f"diagnosis {spec['type']} -> {expect}", got == expect, f"{got}: {r.get('explanation', r.get('detail', ''))[:90]} ({time.time() - t0:.1f} s)")
         r = owner.post("/cameras/test-connection", json={"connection": {"type": "rtsp", "url": "rtsp://127.0.0.1:8554/cam/x/main"}})
-        check("loopback guard: Visionary's own media port refused", r.status_code == 422, r.json().get("detail", "")[:90])
+        check("loopback guard: solla ai's own media port refused", r.status_code == 422, r.json().get("detail", "")[:90])
         r = owner.post("/cameras/test-connection", json={"connection": {"type": "rtsp", "url": "rtsp://10.1.2.3/stream"}})
         check("not-allowed private network refused", r.status_code == 422 and r.json().get("code") == "not_allowed_network", r.json().get("detail", "")[:90])
 

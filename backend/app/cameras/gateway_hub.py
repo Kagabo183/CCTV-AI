@@ -1,4 +1,4 @@
-"""Visionary Gateway hub (cloud side).
+"""solla ai Gateway hub (cloud side).
 
 A gateway runs on the customer's network, next to the cameras. It only makes OUTBOUND connections:
 

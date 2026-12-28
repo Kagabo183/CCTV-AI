@@ -1,6 +1,6 @@
 """Camera platform tables. A camera itself is a `video_sources` row with a live kind (see app/cameras).
 
-gateways            a Visionary Gateway on a customer network (secrets stored as hashes only)
+gateways            a solla ai Gateway on a customer network (secrets stored as hashes only)
 camera_credentials  encrypted username/password of a camera (Fernet, never returned by the API)
 camera_shares       who else may use a camera, with a role and permissions
 stream_sessions     live-view sessions (viewers, relay use, bytes) for cost control and observability

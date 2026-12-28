@@ -19,7 +19,7 @@
 ## Target architecture (implemented incrementally; see "Status" below)
 
 ```
-                         VISIONARY SERVER
+                         SOLLA AI SERVER 
    Auth/users ─── Camera Service ─── AI Agent (tools: cameras, live state, events, wildlife)
                      │   │
                      │   ├── CameraConnection providers: RTSP · ONVIF · HLS/HTTP · NVR · Gateway · Vendor (Imou…)
@@ -28,12 +28,12 @@
                      │
                  Media server (MediaMTX): RTSP pull from cameras / RTSP push from gateways
                      │  → WebRTC (WHEP) + HLS to browsers and mobile · recording (fMP4) · playback API
-                     │  every read/publish is authorised by Visionary (/api/media/auth, short-lived tokens)
+                     │  every read/publish is authorised by solla ai (/api/media/auth, short-lived tokens)
                      │
                  Live AI workers: sub-stream → detector (general or wildlife, per camera AI profile)
                      → tracker → event engine → video_events (occurred_at wall clock) + live state
 
-   Customer LAN:  cameras ── RTSP/ONVIF ── Visionary Gateway ── OUTBOUND WSS (control) + RTSP push (media)
+   Customer LAN:  cameras ── RTSP/ONVIF ── solla ai Gateway ── OUTBOUND WSS (control) + RTSP push (media)
 ```
 
 Design rules:
@@ -93,7 +93,7 @@ simulator ("Hikvision DS-2CD2143G2-I", Profile S+T with Media2; "Dahua NVR4104-4
 | 9 | "What is happening on Camera 3?" | Asked while another camera is selected: switches to Camera 3 and answers from the live AI in 0.1 s (English) / 13 s (Kinyarwanda, including translation). |
 | 10 | "The last 20 minutes" | Peak simultaneous counts + events in Kigali time; 0.1 s (English) / 2 s (Kinyarwanda). |
 | 11 | Multiple simultaneous streams | 8 cameras live + 3 WebRTC viewers at once; see the performance table for 24. |
-| 12 | Security | No password in API responses, `dev.db`, backend log, media server log or config; no internal media secret in logs; unauthenticated, foreign or expired tokens refused; other users get 404; the viewer role cannot change settings; Visionary's own ports and non-allowed private networks are refused as camera addresses. |
+| 12 | Security | No password in API responses, `dev.db`, backend log, media server log or config; no internal media secret in logs; unauthenticated, foreign or expired tokens refused; other users get 404; the viewer role cannot change settings; solla ai's own ports and non-allowed private networks are refused as camera addresses. |
 
 Also covered: 8 diagnosis cases (OK, INVALID_CREDENTIALS, AUTHENTICATION_FAILED, STREAM_NOT_FOUND, RTSP_DISABLED,
 DNS_FAILED, ONVIF wrong password, ONVIF_DISABLED), discovery (both simulated devices in 3.1 s), snapshots,
@@ -121,7 +121,7 @@ With tiled detection (`LIVE_AI_TILING=on`, ~10 inferences per frame), 11 cameras
   or Internet latency was involved. Viewers outside the LAN need STUN/TURN (`MEDIA_ICE_SERVERS`); no TURN server is
   provisioned.
 - WebRTC was verified in Edge (Chromium) and aiortc; not yet on Safari/iOS or Firefox.
-- The ONVIF simulator implements the operations Visionary uses (device information, services, capabilities, scopes,
+- The ONVIF simulator implements the operations solla ai uses (device information, services, capabilities, scopes,
   profiles, stream and snapshot URIs, Digest + WS-Security), not the whole standard.
 - The general detector mislabels animals it does not know (hippos came out as "person" on an NVR channel with only
   the general profile); turn on the wildlife profile for wildlife cameras.
@@ -162,7 +162,7 @@ Gateway on a remote site (Python + this repository's `backend` folder):
 ### What this pass added
 
 - **Where is the camera?** The wizard's first step now asks *where* before *how*: same network · another site through
-  a Visionary Gateway (recommended) · Internet stream address (public ONVIF/RTSP/HLS, with a warning about exposing
+  a solla ai Gateway (recommended) · Internet stream address (public ONVIF/RTSP/HLS, with a warning about exposing
   cameras) · manufacturer's cloud (Imou; shown as needing configuration until an Imou developer app is set up). The
   four original options stay; "Web stream link (HLS)" appears for Internet streams. Advanced settings hold the
   sub-stream link. Discovery shows model, IP, "ONVIF detected", Profile S/T and "Already added".
@@ -170,12 +170,12 @@ Gateway on a remote site (Python + this repository's `backend` folder):
   `GET/POST /api/cameras/{id}/ptz` (needs the `ptz` permission). Camera page: hold-to-move pad and presets.
 - **ONVIF events**: pull-point subscription per camera (`app/cameras/device_events.py`), renewed every 9 minutes,
   reconnect with backoff. Motion, tamper, line-crossing and intrusion alarms become events with evidence "device"
-  (shown as "camera" in the UI), separate from Visionary's AI events.
+  (shown as "camera" in the UI), separate from solla ai's AI events.
 - **Capability profile** (`GET /api/cameras/{id}/capabilities`): video, audio, talk, ptz, recording, playback, events,
   snapshot, h264, h265, substream, ai. The UI only shows controls for what is true (talk is false: two-way audio is
   not implemented). `GET /api/cameras/{id}/streams` shows which stream each job uses (live, phones, AI, recording).
 - **Diagnostics on a connected camera** (`GET /api/cameras/{id}/diagnostics`): network, ONVIF, login, RTSP, stream,
-  codec, resolution, frame rate, start-up time, stability, audio, PTZ, "Visionary is receiving video", AI processing,
+  codec, resolution, frame rate, start-up time, stability, audio, PTZ, "solla ai is receiving video", AI processing,
   camera event subscription, plus the viewer's own connection (round-trip time, frame rate, packet loss, relayed or
   not) from WebRTC statistics. `POST /api/cameras/{id}/refresh` re-reads what the device supports.
 - **Reconnect history** persisted per camera: `reconnect_count`, `last_disconnect`, `last_reconnect`.

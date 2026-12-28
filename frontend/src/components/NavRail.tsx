@@ -1,6 +1,7 @@
 "use client";
 
-import { ChatIcon, EyeIcon, FilmIcon, GridIcon, PulseIcon, ServerIcon, CameraIcon } from "./icons";
+import { ChatIcon, FilmIcon, GridIcon, PulseIcon, ServerIcon, CameraIcon } from "./icons";
+import { LogoMark } from "./Logo";
 
 export type Section = "assistant" | "cameras" | "live" | "events" | "recordings" | "gateways";
 
@@ -18,9 +19,7 @@ export function NavRail({ section, onChange }: { section: Section; onChange: (s:
   return (
     <nav aria-label="Main" className="order-last flex shrink-0 border-t border-line bg-panel lg:order-first lg:w-[76px] lg:flex-col lg:border-r lg:border-t-0">
       <div className="hidden h-14 place-items-center border-b border-line lg:grid" aria-hidden>
-        <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent/15 text-accent">
-          <EyeIcon width={18} height={18} />
-        </span>
+        <LogoMark width={36} height={36} />
       </div>
       <ul className="flex flex-1 justify-around lg:flex-col lg:justify-start lg:gap-1 lg:p-2">
         {ITEMS.map((it) => {

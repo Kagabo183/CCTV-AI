@@ -189,7 +189,7 @@ def safe_client(timeout: float = 30.0, policy: UrlPolicy | None = None) -> httpx
         follow_redirects=False,
         trust_env=False,
         timeout=httpx.Timeout(timeout, connect=10.0),
-        headers={"User-Agent": "Visionary-VideoGateway/0.1"},
+        headers={"User-Agent": "SollaAI-VideoGateway/0.1"},
     )
 
 

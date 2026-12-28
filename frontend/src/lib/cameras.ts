@@ -87,7 +87,7 @@ export type LiveTicket = {
   ice_servers: RTCIceServer[];
 };
 
-/** What the camera can do in Visionary: the UI only shows controls for what is true. */
+/** What the camera can do in solla ai: the UI only shows controls for what is true. */
 export type Capabilities = {
   video: boolean;
   audio: boolean;
@@ -236,7 +236,7 @@ export const DIAGNOSIS_HINT: Record<string, string> = {
   LINK_EXPIRED: "This link has expired (links with ?token= only work for a limited time). Open the camera and paste a fresh link.",
   STREAM_NOT_FOUND: "The camera answers, but this video stream does not exist (it may have restarted or the path changed).",
   STREAM_TIMEOUT: "The camera connected but sent no video in time.",
-  UNSUPPORTED_CODEC: "The camera sends a video format Visionary cannot read.",
+  UNSUPPORTED_CODEC: "The camera sends a video format solla ai cannot read.",
   GATEWAY_OFFLINE: "The gateway on the camera's network is offline.",
   RTSP_DISABLED: "The camera does not accept video (RTSP) connections on this port.",
   DNS_FAILED: "The camera's address could not be found.",

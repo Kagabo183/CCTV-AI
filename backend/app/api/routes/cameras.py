@@ -444,7 +444,7 @@ def _why_no_video(source: VideoSourceRecord) -> str:
         explanation, step = GUIDANCE[Diagnosis(code)]
         return f"{explanation} {step}".strip()
     except (ValueError, KeyError):
-        return {"auth_failed": "Visionary cannot log in to this camera. Check its login or link in Settings.",
+        return {"auth_failed": "solla ai cannot log in to this camera. Check its login or link in Settings.",
                 "gateway_offline": "The gateway at this camera's site is offline.",
                 "disconnected": "This camera is paused. Connect it again in its Connection tab.",
                 "offline": "The camera does not answer. Check its power and network.",
@@ -610,7 +610,7 @@ async def diagnostics(camera_id: uuid.UUID, user: CurrentUser, db: DbSession) ->
     main = next((s for s in source.source_metadata.get("streams", []) if s["role"] == "main"), None)
     if source.gateway_id:
         gw_online = gateway_hub.online(source.gateway_id)
-        report.add(Check("gateway", gw_online, "the site's Visionary Gateway is connected" if gw_online else "the gateway is offline",
+        report.add(Check("gateway", gw_online, "the site's solla ai Gateway is connected" if gw_online else "the gateway is offline",
                          Diagnosis.OK if gw_online else Diagnosis.GATEWAY_OFFLINE))
         if gw_online and main:
             probe = ProbeResult.from_dict(await gateway_hub.command(source.gateway_id, "probe", {"spec": {"type": "rtsp", "url": main["uri"]}, "username": u, "password": p}, timeout=60))
@@ -626,7 +626,7 @@ async def diagnostics(camera_id: uuid.UUID, user: CurrentUser, db: DbSession) ->
     report.add(Check("audio", None if not caps["audio"] else True, "the camera sends audio" if caps["audio"] else "no audio track"))
     report.add(Check("ptz", None if not caps["ptz"] else True, "pan/tilt/zoom available" if caps["ptz"] else "no pan/tilt/zoom"))
     media = await media_server.path_state(_path(source, "main"))
-    report.add(Check("media_server", bool(media and media["ready"]), "Visionary is receiving the video" if media and media["ready"] else "Visionary is not receiving video from this camera",
+    report.add(Check("media_server", bool(media and media["ready"]), "solla ai is receiving the video" if media and media["ready"] else "solla ai is not receiving video from this camera",
                      Diagnosis.OK if media and media["ready"] else Diagnosis.STREAM_TIMEOUT))
     st = live.state(source.id)
     ai_on = bool(st and st.get("status") == "running")
@@ -670,7 +670,7 @@ async def connectors(user: CurrentUser) -> list[dict[str, Any]]:
         {"id": "rtsp", "name": "RTSP stream link", "status": "available", "how": "Any camera that gives an rtsp:// address (H.264 or H.265)."},
         {"id": "nvr", "name": "NVR / DVR recorders", "status": "available", "how": "ONVIF recorders: every channel becomes a camera. Others: one RTSP link per channel."},
         {"id": "hls", "name": "HLS / HTTP stream", "status": "available", "how": "Internet video streams (.m3u8)."},
-        {"id": "gateway", "name": "Visionary Gateway", "status": "available", "how": "Cameras on another site's private network, without port forwarding."},
+        {"id": "gateway", "name": "solla ai Gateway", "status": "available", "how": "Cameras on another site's private network, without port forwarding."},
         {"id": "imou", "name": "Imou (cloud)", "status": "untested" if s.imou_app_id else "needs_configuration",
          "how": "Official Imou Open Platform API. Needs an Imou developer app (IMOU_APP_ID / IMOU_APP_SECRET); not yet verified with a real account."},
         *[{"id": b.lower(), "name": b, "status": "via_standard", "how": "No separate connector: add it as an ONVIF camera (enable ONVIF in the camera's settings) or with its RTSP link."}
@@ -744,7 +744,7 @@ async def add_share(camera_id: uuid.UUID, body: ShareIn, user: CurrentUser, db: 
         raise ValidationFailed(f"Unknown permission(s): {', '.join(sorted(bad))}")
     target = (await db.execute(select(User).where(User.email == body.email.lower().strip()))).scalar_one_or_none()
     if target is None or target.id == source.owner_id:
-        raise NotFoundError("No Visionary user with that email")
+        raise NotFoundError("No solla ai user with that email")
     share = (await db.execute(select(CameraShare).where(CameraShare.video_source_id == source.id, CameraShare.user_id == target.id))).scalar_one_or_none()
     if share is None:
         share = CameraShare(video_source_id=source.id, user_id=target.id, role=body.role, permissions=body.permissions)

@@ -50,7 +50,7 @@ def _digest(user: str, password: str, method: str, uri: str, challenge: str) -> 
 async def _rtsp_request(host: str, port: int, method: str, url: str, auth: str | None, timeout: float) -> tuple[int, dict[str, str]]:
     reader, writer = await asyncio.wait_for(asyncio.open_connection(host, port), timeout)
     try:
-        lines = [f"{method} {url} RTSP/1.0", "CSeq: 1", "User-Agent: Visionary", "Accept: application/sdp"]
+        lines = [f"{method} {url} RTSP/1.0", "CSeq: 1", "User-Agent: SollaAI", "Accept: application/sdp"]
         if auth:
             lines.append(f"Authorization: {auth}")
         writer.write(("\r\n".join(lines) + "\r\n\r\n").encode())

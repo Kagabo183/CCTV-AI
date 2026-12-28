@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Conversation, User, VideoSource } from "@/lib/types";
-import { CameraIcon, ChatIcon, EyeIcon, LogoutIcon, SearchIcon } from "./icons";
+import { CameraIcon, ChatIcon, LogoutIcon, SearchIcon } from "./icons";
+import { LogoMark, Wordmark } from "./Logo";
 
 type Props = {
   user: User;
@@ -24,12 +25,11 @@ export function TopBar({ user, sources, history, currentSource, aiDetails, onAiD
         <CameraIcon width={18} height={18} />
       </button>
       <div className="flex items-center gap-2.5">
-        <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent/15 text-accent" aria-hidden>
-          <EyeIcon width={17} height={17} />
-        </span>
+        {/* on desktop the symbol sits right beside this, at the top of the rail */}
+        <LogoMark width={32} height={32} className="lg:hidden" />
         <div className="hidden leading-tight sm:block">
-          <p className="text-[15px] font-semibold tracking-tight">Visionary</p>
-          <p className="text-[11px] text-muted">Talk to your cameras</p>
+          <Wordmark className="h-[17px] w-auto" />
+          <p className="mt-1 text-[11px] text-muted">Talk to your cameras</p>
         </div>
       </div>
 

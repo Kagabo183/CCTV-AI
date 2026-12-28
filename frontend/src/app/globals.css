@@ -9,9 +9,11 @@
   --text: #e6ebf2;
   --muted: #8a95a6;
   --faint: #7d8898; /* >= 4.9:1 on every surface */
-  --accent: #2dd4a7;
-  --accent-ink: #04241b;
-  --warn: #f5b544;
+  --brand: #ff7a00; /* logo orange, see docs/brand */
+  --accent: var(--brand);
+  --accent-ink: #0a0a0a;
+  --ok: #2dd4a7; /* online, passed, good: never the brand orange, which reads as a warning */
+  --warn: #f7cf46;
   --danger: #f2667a;
   /* chart series (validated with the dataviz palette checker on --panel) */
   --series-people: #3987e5;
@@ -29,6 +31,7 @@
   --color-faint: var(--faint);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-ok: var(--ok);
   --color-warn: var(--warn);
   --color-danger: var(--danger);
   --color-people: var(--series-people);

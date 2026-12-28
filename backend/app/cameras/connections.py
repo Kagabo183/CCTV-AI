@@ -5,7 +5,7 @@
         ├── ONVIFConnection     ONVIF device service -> profiles -> stream URIs (Profile T/Media2 first)
         ├── NVRConnection       ONVIF NVR: each video source is a channel (becomes its own camera)
         ├── HLSConnection       http(s) HLS / progressive streams
-        ├── GatewayConnection   any of the above, executed by a Visionary Gateway on the camera's LAN
+        ├── GatewayConnection   any of the above, executed by a solla ai Gateway on the camera's LAN
         └── VendorConnection    manufacturer cloud APIs (app/cameras/vendors), official APIs only
 
 probe() returns a ProbeResult: diagnosis checks, a capability record and channels with their streams

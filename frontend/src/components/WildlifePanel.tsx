@@ -54,7 +54,7 @@ export function WildlifePanel({ run, boxes, tracks, selected, onSelect, onSeek, 
                 aria-expanded={open}
                 className={`flex min-h-12 w-full cursor-pointer items-center gap-3 px-4 py-2 text-left transition hover:bg-panel-2 ${open ? "bg-panel-2" : ""}`}
               >
-                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${g.certain ? "bg-accent/10 text-accent" : "bg-warn/15 text-warn"}`} aria-hidden>
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${g.certain ? "bg-ok/10 text-ok" : "bg-warn/15 text-warn"}`} aria-hidden>
                   {g.certain ? <PawIcon width={16} height={16} /> : <QuestionIcon width={16} height={16} />}
                 </span>
                 <span className="w-10 shrink-0 text-right font-mono text-xl tabular">{g.certain ? g.atOnce : g.animals}</span>

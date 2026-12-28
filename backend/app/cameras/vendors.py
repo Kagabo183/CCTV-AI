@@ -41,7 +41,7 @@ class VendorProvider(ABC):
 class ImouConnection(CameraConnection):
     """Imou Open Platform (official cloud API, https://open.imoulife.com). A device bound to the Imou
     developer account is addressed by its serial number (deviceId) and channel; the API returns an HLS
-    live address that Visionary ingests like any HLS stream.
+    live address that solla ai ingests like any HLS stream.
 
     Not verified against a real Imou account in this build (no developer credentials available)."""
 

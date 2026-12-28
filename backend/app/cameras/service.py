@@ -63,11 +63,11 @@ def check_network_allowed(url: str) -> None:
     import ipaddress
 
     if any(ipaddress.ip_address(ip).is_loopback for ip in ips):
-        # loopback is only for local test cameras: never let a camera URL reach Visionary's own services
+        # loopback is only for local test cameras: never let a camera URL reach solla ai's own services
         s = get_settings()
         own = {8000, s.media_rtsp_port, s.media_webrtc_port, s.media_hls_port, s.media_api_port, s.media_playback_port}
         if parts.port in own:
-            raise ValidationFailed("That address belongs to Visionary itself, not to a camera.", code="not_allowed_network")
+            raise ValidationFailed("That address belongs to solla ai itself, not to a camera.", code="not_allowed_network")
 
 
 def _secret_pair(row: CameraCredential) -> tuple[str | None, str | None]:

@@ -72,7 +72,7 @@ def create_app() -> FastAPI:
     configure_logging()
     settings = get_settings()
     app = FastAPI(
-        title="Visionary: Talk to your cameras",
+        title="solla ai: Talk to your cameras",
         version="0.1.0",
         lifespan=lifespan,
         docs_url="/api/docs" if settings.environment != "production" else None,
